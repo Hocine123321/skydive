@@ -1,0 +1,43 @@
+{
+  "name": "skydive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skydive — a latency-first Linux desktop agent with a provider-agnostic streaming loop.",
+  "license": "Apache-2.0",
+  "author": "Hocine123321 <Hocine123321@users.noreply.github.com>",
+  "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "dev:web": "vite",
+    "build": "vite build",
+    "build:web": "vite build",
+    "build:electron": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "smoke": "electron . --smoke --no-sandbox",
+    "dist:linux": "electron-vite build && electron-builder --linux AppImage deb",
+    "version:ci": "node scripts/set-version.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.0.0",
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^44.7.0",
+    "electron-builder": "^26.15.0",
+    "electron-vite": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.7"
+  }
+}

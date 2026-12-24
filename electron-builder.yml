@@ -1,0 +1,27 @@
+appId: app.skydive.linux
+productName: Skydive
+copyright: Apache-2.0
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+asarUnpack:
+  - '**/*.node'
+artifactName: Skydive-${version}-${arch}.${ext}
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Utility
+  executableName: skydive
+  maintainer: Hocine123321 <Hocine123321@users.noreply.github.com>
+  synopsis: A latency-first Linux desktop agent
+  description: >-
+    Skydive watches your screen, takes typed commands, and operates the mouse,
+    keyboard and windows through OpenRouter, TokenRouter or any
+    OpenAI-compatible vision model. Actions stream and execute as the model
+    writes them, and risky steps pause for approval.
+npmRebuild: false
+publish: null

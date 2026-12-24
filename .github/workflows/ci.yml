@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, test, build web demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: pnpm install --no-frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit and integration tests
+        run: pnpm test
+
+      - name: Build the browser demo
+        run: pnpm build:web
+
+      - name: Upload the browser demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: skydive-web-demo
+          path: dist
+          if-no-files-found: error
+
+  smoke:
+    name: Electron launches
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: pnpm install --no-frozen-lockfile
+
+      - name: Install the X libraries Electron needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            xvfb libgtk-3-0 libnss3 libasound2t64 libxss1 libgbm1 \
+            libatk-bridge2.0-0 libdrm2 libxkbcommon0 xdotool imagemagick
+
+      - name: Build the Electron app
+        run: pnpm build:electron
+
+      - name: Launch under xvfb
+        env:
+          SKYDIVE_DISABLE_GPU: '1'
+        run: xvfb-run -a --server-args="-screen 0 1440x960x24" pnpm smoke
+
+  package:
+    name: Package and publish Linux builds
+    needs: [test, smoke]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: pnpm install --no-frozen-lockfile
+
+      - name: Stamp the build version
+        run: BUILD_VERSION="0.1.${{ github.run_number }}" node scripts/set-version.mjs
+
+      - name: Build the AppImage and .deb
+        run: pnpm dist:linux
+        env:
+          SKYDIVE_BUILD_SHA: ${{ github.sha }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: List what came out
+        run: ls -la release/
+
+      - name: Publish the Linux installers
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Skydive v0.1.${{ github.run_number }}
+          make_latest: 'true'
+          fail_on_unmatched_files: true
+          body: |
+            Skydive v0.1.${{ github.run_number }} — built from `${{ github.sha }}`.
+
+            **Install**
+
+            - **AppImage** — `Skydive-0.1.${{ github.run_number }}-x86_64.AppImage`: download it, make it executable (`chmod +x`), and run it. It needs `xdotool` and `wmctrl` on X11 (`sudo apt install xdotool wmctrl`), or `ydotool` and `wtype` on Wayland (`sudo apt install ydotool wtype`).
+            - **Debian / Ubuntu** — `Skydive-0.1.${{ github.run_number }}-amd64.deb`: install it with `sudo apt install ./Skydive-0.1.${{ github.run_number }}-amd64.deb`. The input tools above are still needed.
+
+            Then open **Brains**, paste an OpenRouter or TokenRouter key (or any OpenAI-compatible base URL and image-capable model), run **Test vision**, and start a session.
+
+            This build passed typecheck, unit and integration tests with a fake provider, the browser-demo build, and the Electron launch check under Xvfb. CI does not call a real provider or click on a real desktop: that first live run happens on your machine.
+
+            The installers are unsigned. The release notes and README explain the first-run permissions and tools.
+          files: |
+            release/*.AppImage
+            release/*.deb
