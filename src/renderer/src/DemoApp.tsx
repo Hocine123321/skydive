@@ -45,6 +45,11 @@ const SUGGESTIONS = [
   { label: 'Switch to Files and export', command: 'Switch to Files and click Export' },
   { label: 'Draft an email, stop before sending', command: 'Draft an email to Sam about the Q3 report — pause before sending' }
 ]
+const MOCK_FILES: Array<[string, string, string]> = [
+  ['Q3-report.pdf', '2.4 MB', 'PDF'],
+  ['Budget.xlsx', '184 KB', 'Sheet'],
+  ['Launch-notes.txt', '6 KB', 'Text']
+]
 
 function AppIcon({ id }: { id: AppId }): React.JSX.Element {
   if (id === 'files') {
@@ -354,8 +359,7 @@ export function DemoApp({ embedded = false, onBack }: { embedded?: boolean; onBa
       }
     } finally {
       if (runId.current === myRun) {
-        if (finished) setStatus('ready')
-        else if (status !== 'review') setStatus('ready')
+        setStatus('ready')
         setCursor((previous) => ({ ...previous, click: false }))
       }
     }
@@ -541,11 +545,7 @@ export function DemoApp({ embedded = false, onBack }: { embedded?: boolean; onBa
                     <span className={`mock-state ${desktop.exported ? 'is-ok' : ''}`}>{desktop.exported ? 'Exported' : 'Not exported'}</span>
                   </div>
                   <div className="mock-file-list">
-                    {[
-                      ['Q3-report.pdf', '2.4 MB', 'PDF'],
-                      ['Budget.xlsx', '184 KB', 'Sheet'],
-                      ['Launch-notes.txt', '6 KB', 'Text']
-                    ].map(([name, size, kind]) => (
+                    {MOCK_FILES.map(([name, size, kind]) => (
                       <div key={name} className="mock-file-row">
                         <span className="mock-file-icon">{kind.slice(0, 1)}</span>
                         <span className="mock-file-name">{name}</span>
