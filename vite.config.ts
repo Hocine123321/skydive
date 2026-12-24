@@ -3,12 +3,11 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 
 // The browser demo built by `pnpm build` is the same React renderer that the
-// Electron app uses. Without the preload bridge it runs the built-in fixture
-// desktop, so the UI can be previewed on any device.
+// Electron app uses. Its entry is the root index.html, so static hosts and the
+// FreeMilk preview serve it straight from `dist/` without a server.
 export default defineConfig({
-  root: resolve(__dirname, 'src/renderer'),
-  base: './',
   plugins: [react()],
+  base: './',
   build: {
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true

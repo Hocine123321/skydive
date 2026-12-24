@@ -650,7 +650,10 @@ export class Session {
 
       if (changed) {
         noChangeCount = 0
-        lastNote = [stepNotes.join(' '), cancelNote].filter((part) => part.trim() !== '').join(' ') || null
+        lastNote =
+          [stepNotes.join(' '), cancelNote ?? '']
+            .filter((part) => part.trim() !== '')
+            .join(' ') || null
       } else {
         noChangeCount += 1
         lastNote =
