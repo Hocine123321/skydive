@@ -185,6 +185,20 @@ export interface ParsedChord {
   key: string
 }
 
+const LONE_KEYS: Record<'ctrl' | 'shift' | 'alt' | 'super', { xdotool: string; wtype: string; code: number }> = {
+  ctrl: { xdotool: 'Control_L', wtype: 'Control_L', code: 29 },
+  shift: { xdotool: 'Shift_L', wtype: 'Shift_L', code: 42 },
+  alt: { xdotool: 'Alt_L', wtype: 'Alt_L', code: 56 },
+  super: { xdotool: 'Super_L', wtype: 'Super_L', code: 125 }
+}
+
+/** A chord such as `super` or `ctrl` that is just the modifier key itself. */
+function loneModifier(parsed: ParsedChord): { xdotool: string; wtype: string; code: number } | null {
+  if (parsed.mods.length > 0) return null
+  const mod = MODS[parsed.key.toLowerCase()]
+  return mod ? LONE_KEYS[mod] : null
+}
+
 export function parseChord(chord: string): ParsedChord | null {
   const trimmed = chord.trim()
   if (trimmed === '') return null
@@ -218,6 +232,8 @@ function namedKey(name: string, table: Record<string, string>): string | null {
 export function xdotoolChord(chord: string): string | null {
   const parsed = parseChord(chord)
   if (!parsed) return null
+  const lone = loneModifier(parsed)
+  if (lone) return lone.xdotool
   const key = namedKey(parsed.key, XDOTOOL_NAMES)
   if (!key) return null
   return [...parsed.mods, key].join('+')
@@ -227,6 +243,8 @@ export function xdotoolChord(chord: string): string | null {
 export function wtypeArgs(chord: string): string[] | null {
   const parsed = parseChord(chord)
   if (!parsed) return null
+  const lone = loneModifier(parsed)
+  if (lone) return ['-k', lone.wtype]
   const key = namedKey(parsed.key, WTYPE_NAMES)
   if (!key) return null
   if (parsed.mods.length === 0) return ['-k', key]
@@ -241,6 +259,8 @@ export function wtypeArgs(chord: string): string[] | null {
 export function ydotoolKeyArgs(chord: string): string[] | null {
   const parsed = parseChord(chord)
   if (!parsed) return null
+  const lone = loneModifier(parsed)
+  if (lone) return ['key', `${lone.code}:1`, `${lone.code}:0`]
   const keyName = parsed.key.toLowerCase()
   const keyCode = YDOTOOL_CODES[keyName] ?? (/^[a-z0-9]$/.test(keyName) ? YDOTOOL_CODES[keyName] : undefined)
   const needsShift = /^[A-Z]$/.test(parsed.key)

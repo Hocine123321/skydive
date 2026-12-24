@@ -5,7 +5,7 @@ const SAMPLE_W = 160
 const SAMPLE_H = 90
 const TARGET_FPS = 30
 const CHANGE_PIXEL_DELTA = 24
-const CHANGE_FRACTION = 0.0005
+const CHANGE_FRACTION = 0.0003
 const JPEG_QUALITY = 72
 
 interface InternalFrame {

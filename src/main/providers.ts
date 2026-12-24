@@ -257,6 +257,7 @@ export async function testConnection(
   fetchImpl: typeof fetch = fetch
 ): Promise<TestResult> {
   try {
+    const started = Date.now()
     await chatOnce(
       profile,
       apiKey,
@@ -267,7 +268,8 @@ export async function testConnection(
       8,
       fetchImpl
     )
-    return { ok: true, message: `Connected. ${profile.model.trim()} answered.` }
+    const elapsed = Math.max(1, Date.now() - started)
+    return { ok: true, message: `Connected in ${elapsed} ms. ${profile.model.trim()} answered.` }
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) }
   }
@@ -279,6 +281,7 @@ export async function testVision(
   fetchImpl: typeof fetch = fetch
 ): Promise<TestResult> {
   try {
+    const started = Date.now()
     const reply = await chatOnce(
       profile,
       apiKey,
@@ -301,12 +304,13 @@ export async function testVision(
       24,
       fetchImpl
     )
+    const elapsed = Math.max(1, Date.now() - started)
     if (visionTestAnswerMatches(reply)) {
-      return { ok: true, message: `Vision passed — the model read ${TEST_IMAGE_COLORS.join(', ')} in order.` }
+      return { ok: true, message: `Vision passed in ${elapsed} ms — the model read ${TEST_IMAGE_COLORS.join(', ')} in order.` }
     }
     return {
       ok: false,
-      message: `The model did not read the test image correctly. It replied: "${reply.replace(/\s+/g, ' ').trim().slice(0, 120)}". Pick an image-capable model.`
+      message: `The model did not read the test image correctly after ${elapsed} ms. It replied: "${reply.replace(/\s+/g, ' ').trim().slice(0, 120)}". Pick an image-capable model.`
     }
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) }
