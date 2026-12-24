@@ -135,7 +135,9 @@ export function parseDslLine(raw: string): ParseResult {
       return { kind: 'command', command: { kind: 'type', text } }
     }
     case 'key': {
-      if (rest === undefined || !/^[A-Za-z0-9_+-]+$/.test(rest)) return bad(line, 'key needs a chord such as ctrl+l or Return.')
+      if (rest === undefined || !/^[A-Za-z0-9_+-]+$/.test(rest) || rest.includes('+++')) {
+        return bad(line, 'key needs a chord such as ctrl+l or Return.')
+      }
       return { kind: 'command', command: { kind: 'key', chord: rest } }
     }
     case 'wait': {

@@ -70,13 +70,13 @@ export function redactKey(message: string, apiKey: string): string {
 }
 
 function friendlyStatus(status: number): string {
-  if (status === 401) return 'the API key was rejected (401)'
-  if (status === 402) return 'the provider account is out of credits (402)'
-  if (status === 403) return 'this key is not allowed to use that model (403)'
-  if (status === 404) return 'the endpoint or model was not found (404)'
-  if (status === 429) return 'the provider rate-limited the request (429)'
-  if (status >= 500) return `the provider had a server error (${status})`
-  return `the provider returned HTTP ${status}`
+  if (status === 401) return 'The API key was rejected (401)'
+  if (status === 402) return 'The provider account is out of credits (402)'
+  if (status === 403) return 'This key is not allowed to use that model (403)'
+  if (status === 404) return 'The endpoint or model was not found (404)'
+  if (status === 429) return 'The provider rate-limited the request (429)'
+  if (status >= 500) return `The provider had a server error (${status})`
+  return `The provider returned HTTP ${status}`
 }
 
 function errorDetail(raw: string): string {

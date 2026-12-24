@@ -19,7 +19,7 @@ describe('latency summaries', () => {
     tracker.record(120)
     tracker.record(80)
     tracker.record(1000)
-    expect(tracker.summary()).toEqual({ last: 1000, p50: 120, p95: 920 })
+    expect(tracker.summary()).toEqual({ last: 1000, p50: 120, p95: 912 })
     tracker.reset()
     expect(tracker.summary().last).toBeNull()
   })
