@@ -231,14 +231,17 @@ pnpm dev:web        # browser demo (Vite dev server)
 pnpm typecheck
 pnpm test           # DSL, SSE stream, fake-provider loop, vision image, metrics
 pnpm build:web      # static browser demo in dist/
+pnpm exec playwright install chromium   # once, for the browser demo check
+pnpm test:demo      # headless browser: note, Files export, mail review, phone layout
 pnpm build:electron # Electron bundles in out/
 pnpm smoke          # needs a display or xvfb-run
 pnpm dist:linux     # AppImage + .deb in release/
 ```
 
-CI (`.github/workflows/ci.yml`) runs typecheck, tests, the web build, an
-Electron launch check under Xvfb, and the Linux package/release job on pushes
-to `main`.
+CI (`.github/workflows/ci.yml`) runs typecheck, unit/integration tests, the
+web build, a headless Chromium end-to-end run of the demo (desktop and 390 px
+phone viewports), an Electron launch check under Xvfb, and the Linux
+package/release job on pushes to `main`.
 
 ## Layout
 

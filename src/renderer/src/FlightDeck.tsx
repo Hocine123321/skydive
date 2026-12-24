@@ -135,14 +135,10 @@ export function FlightDeck({ bridge }: { bridge: SkydiveBridge }): React.JSX.Ele
       .catch((error: unknown) => setNotice(error instanceof Error ? error.message : String(error)))
     const offSession = bridge.onSession((snapshot) => {
       setApp((previous) => (previous ? { ...previous, snapshot } : previous))
+      if (!snapshot.armed) setPreview(null)
     })
     const offPreview = bridge.onPreview((frame) => {
       setPreview(frame)
-      setApp((previous) => {
-        if (!previous) return previous
-        if (previous.snapshot.armed) return previous
-        return previous
-      })
     })
     const onFocus = (): void => {
       void refreshAppOnly()
